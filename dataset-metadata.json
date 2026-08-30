@@ -1,0 +1,42 @@
+{
+  "title": "NHANES 2021-2023 Diabetes Classification Dataset",
+  "subtitle": "6,001 U.S. adults, 77 measured predictors, lab-confirmed diabetes labels",
+  "id": "void040214afk/nhanes-diabetes-2021-2023",
+  "licenses": [{ "name": "CC0-1.0" }],
+  "keywords": [
+    "health",
+    "public health",
+    "diabetes",
+    "nhanes",
+    "healthcare",
+    "classification",
+    "tabular",
+    "united states"
+  ],
+  "resources": [
+    {
+      "path": "data/nhanes_diabetes_2021_2023.csv",
+      "description": "Main dataset: 6,001 adults, 77 predictors, 4 targets, 5 survey-design variables."
+    },
+    {
+      "path": "data/nhanes_diabetes_brfss_harmonized.csv",
+      "description": "The same participants using CDC Diabetes Health Indicators (BRFSS) column names."
+    },
+    {
+      "path": "data/label_audit_not_for_modeling.csv",
+      "description": "HbA1c, fasting glucose, insulin and diabetes questionnaire codes. Label provenance only."
+    },
+    {
+      "path": "data/data_dictionary.csv",
+      "description": "Definition, unit, role and NHANES source variable for all 88 columns."
+    },
+    {
+      "path": "data/data_quality_report.csv",
+      "description": "Dtype, missing count, missing percent and cardinality per column."
+    },
+    {
+      "path": "data/brfss_nhanes_crosswalk.csv",
+      "description": "How each of the 22 BRFSS indicators maps onto NHANES 2021-2023."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+brfss_indicator,harmonized_column,status,note
+Diabetes_binary,Diabetes_binary,"reproduced, definition differs","BRFSS uses self-report alone; NHANES adds measured HbA1c and fasting glucose, so it also catches undiagnosed cases."
+HighBP,HighBP,reproduced,"BPQ020, ever told they had hypertension. Same question intent as the BRFSS item."
+HighChol,HighChol,reproduced,"BPQ080, ever told their cholesterol was high."
+CholCheck,-,not available,NHANES 2021-2023 has no cholesterol-screening-in-5-years question. In BRFSS the indicator is roughly 96% ones and carries almost no signal.
+BMI,BMI,"reproduced, better source",BRFSS BMI comes from self-reported height and weight; NHANES measures both in the examination centre.
+Smoker,Smoker,reproduced,SMQ020 uses the same 100-cigarettes wording as BRFSS.
+Stroke,Stroke,reproduced,"MCQ160F. Asked of ages 20 and over, so 18- and 19-year-olds are missing."
+HeartDiseaseorAttack,HeartDiseaseorAttack,reproduced,"MCQ160C or MCQ160E, the same coronary-heart-disease-or-myocardial-infarction composite."
+PhysActivity,PhysActivity,"reproduced, definition differs",Any leisure-time moderate or vigorous activity. BRFSS asks about the past 30 days; NHANES asks about a typical week.
+Fruits,-,not available,"No fruit frequency item in the 2021-2023 questionnaire. It could be rebuilt from the 24-hour dietary recall food codes, which is out of scope here."
+Veggies,-,not available,Same as Fruits.
+HvyAlcoholConsump,HvyAlcoholConsump,reproduced,"Derived from ALQ111, ALQ121 and ALQ130 using the BRFSS thresholds of more than 14 drinks a week for men and more than 7 for women."
+AnyHealthcare,AnyHealthcare,reproduced,"HIQ011, covered by health insurance or another health plan."
+NoDocbcCost,-,not available,The cost-barrier question was dropped from the 2021-2023 access-to-care component.
+GenHlth,GenHlth,reproduced,HUQ010 uses the identical five-point excellent-to-poor scale.
+MentHlth,-,substitute available,NHANES has no poor-mental-health-days count. Use phq9_score or depression_screen_positive in the full dataset instead.
+PhysHlth,-,not available,No poor-physical-health-days count in this cycle.
+DiffWalk,-,not available,The physical functioning file (PFQ) was not released for the 2021-2023 cycle.
+Sex,Sex,reproduced,RIAGENDR recoded to the BRFSS convention of 1 for male and 0 for female.
+Age,Age,reproduced,"Exact age binned to the 13 BRFSS _AGEG5YR bands. NHANES top-codes age at 80, so band 13 is 80 exactly."
+Education,Education,"reproduced, approximate","DMDEDUC2 shifted onto the BRFSS 1-6 scale. BRFSS level 1, never attended school, has no NHANES counterpart, so the harmonised column starts at 2."
+Income,Income,substitute,"NHANES 2021-2023 releases only the income-to-poverty ratio, not the eight BRFSS income brackets, so income_poverty_category (1-4) is supplied in its place."

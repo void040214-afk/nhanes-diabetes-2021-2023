@@ -1,0 +1,13 @@
+feature,roc_auc_drop
+age_years,0.0256
+cholesterol_medication,0.0129
+avg_pulse_bpm,0.0123
+avg_diastolic_bp_mmhg,0.0089
+race_ethnicity,0.0087
+uric_acid_mg_dl,0.007
+general_health,0.0053
+avg_systolic_bp_mmhg,0.0051
+ast_u_l,0.0041
+pulse_pressure_mmhg,0.0039
+total_cholesterol_mg_dl,0.0038
+creatinine_mg_dl,0.0036

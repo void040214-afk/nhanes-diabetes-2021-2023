@@ -1,0 +1,54 @@
+# Licence
+
+This repository contains two kinds of material, licensed separately.
+
+## Data — U.S. public domain
+
+The files in `data/` are derived entirely from the National Health and Nutrition Examination
+Survey, produced by the Centers for Disease Control and Prevention, National Center for
+Health Statistics. Works of the United States federal government are not subject to
+copyright protection in the United States (17 U.S.C. § 105) and are in the **public
+domain**. No additional restriction is placed on them here; for redistribution outside the
+United States they are offered under
+[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+
+Two obligations come from CDC rather than from copyright, and users must honour them:
+
+1. **Cite the source.** Credit CDC/NCHS and the NHANES August 2021 – August 2023 release.
+   Do not present the data as your own collection.
+2. **Do not attempt re-identification.** The
+   [NHANES data user agreement](https://www.cdc.gov/nchs/nhanes/about/data-user-agreement.html)
+   forbids any attempt to identify an individual participant, and forbids contacting a
+   participant or linking the data to other records for that purpose. This applies to the
+   `participant_id` column, which is the NHANES `SEQN` sequence number.
+
+CDC/NCHS does not endorse this repository and is not responsible for any analysis of it.
+
+## Code — MIT
+
+MIT License
+
+Copyright (c) 2026 void040214-afk
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Not for clinical use
+
+This dataset is for research and teaching. It is not a diagnostic instrument and must not be
+used to make decisions about the care of any individual.

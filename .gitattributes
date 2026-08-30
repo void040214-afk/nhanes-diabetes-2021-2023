@@ -1,0 +1,5 @@
+# The build scripts write LF explicitly, so keep git from rewriting the data
+# files on checkout: a CRLF working copy would diff against a Linux CI rebuild.
+* text=auto eol=lf
+*.csv text eol=lf
+*.xlsx binary

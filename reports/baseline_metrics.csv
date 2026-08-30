@@ -1,0 +1,5 @@
+feature_set,n_features,model,roc_auc,pr_auc,precision,recall,f1,prevalence
+full,77,logistic_regression,0.8765,0.6069,0.4396,0.7987,0.5671,0.1755
+full,77,gradient_boosting,0.8774,0.6143,0.5184,0.6971,0.5946,0.1755
+brfss_harmonized,14,logistic_regression,0.8235,0.4788,0.3738,0.7654,0.5023,0.1755
+brfss_harmonized,14,gradient_boosting,0.7995,0.442,0.3591,0.7104,0.477,0.1755

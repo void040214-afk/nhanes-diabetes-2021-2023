@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite the underlying NHANES survey as well as this repository."
+title: "NHANES 2021-2023 Diabetes Classification Dataset"
+abstract: >-
+  An analysis-ready binary and three-level diabetes classification dataset for 6,001 U.S.
+  adults, built from 24 official NHANES August 2021 - August 2023 component files. The
+  outcome combines measured HbA1c, fasting plasma glucose and physician diagnosis, so it
+  captures undiagnosed diabetes. 77 predictors span demographics, measured anthropometry,
+  blood pressure, laboratory chemistry, lifestyle, mental health and comorbidity. Survey
+  design variables are included for weighted population estimates.
+type: dataset
+license: MIT
+keywords:
+  - NHANES
+  - diabetes
+  - prediabetes
+  - public health
+  - machine learning
+  - survey data
+  - health indicators
+authors:
+  # Entity form rather than person form: the citation is credited to the
+  # handle, so there are no given-names/family-names to split it into.
+  - name: "void040214-afk"
+    alias: "void040214-afk"
+    email: "void040214-afk@users.noreply.github.com"
+references:
+  - type: database
+    title: "National Health and Nutrition Examination Survey Data, August 2021 - August 2023"
+    authors:
+      - name: "Centers for Disease Control and Prevention, National Center for Health Statistics"
+    institution:
+      name: "U.S. Department of Health and Human Services"
+    year: 2024
+    url: "https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?Cycle=2021-2023"
