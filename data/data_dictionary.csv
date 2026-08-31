@@ -7,7 +7,7 @@ survey_weight_fasting_2yr,design,numeric,Fasting subsample 2-year weight; missin
 survey_strata,design,integer,Masked variance pseudo-stratum,173-187,DEMO_L,SDMVSTRA
 survey_psu,design,integer,Masked variance pseudo-PSU,1; 2,DEMO_L,SDMVPSU
 age_years,predictor,integer,Age at screening; NHANES top-codes every age of 80 or above as 80,years,DEMO_L,RIDAGEYR
-age_group_brfss,predictor,ordinal,Age banded to the BRFSS _AGEG5YR scale so the record lines up with the CDC Diabetes Health Indicators data,1=18-24 ... 12=75-79; 13=80+,DEMO_L,RIDAGEYR
+age_group,predictor,ordinal,Age in conventional five-year bands,1=18-24 ... 12=75-79; 13=80+,DEMO_L,RIDAGEYR
 sex,predictor,categorical,Sex recorded at screening,male; female,DEMO_L,RIAGENDR
 race_ethnicity,predictor,categorical,Race and Hispanic origin,Mexican American; Other Hispanic; Non-Hispanic White; Non-Hispanic Black; Non-Hispanic Asian; Other or multiracial,DEMO_L,RIDRETH3
 education_level,predictor,categorical,Highest education level completed,Less than 9th grade; 9th-11th grade; High school/GED; Some college/AA; College graduate or above,DEMO_L,DMDEDUC2
@@ -15,7 +15,7 @@ education_code,predictor,ordinal,Numeric form of education_level,"1-5, increasin
 marital_status,predictor,categorical,Marital status collapsed to the three NHANES release categories,"Married or living with partner; Widowed, divorced or separated; Never married",DEMO_L,DMDMARTZ
 born_in_us,predictor,binary,Born in the 50 states or Washington DC,1=yes; 0=no,DEMO_L,DMDBORN4
 family_income_poverty_ratio,predictor,numeric,Ratio of family income to the federal poverty threshold; NHANES caps the value at 5,0-5,DEMO_L,INDFMPIR
-income_poverty_category,predictor,ordinal,Poverty ratio banded for use in place of the BRFSS income scale,1=<1.0; 2=1.0-1.99; 3=2.0-3.99; 4=>=4.0,DEMO_L,INDFMPIR
+income_poverty_category,predictor,ordinal,Income-to-poverty ratio banded into four ordered levels,1=<1.0; 2=1.0-1.99; 3=2.0-3.99; 4=>=4.0,DEMO_L,INDFMPIR
 pregnant,predictor,binary,"Pregnant at examination; NHANES tests women aged 20-44 only, and men and women aged 45+ are set to 0",1=yes; 0=no,DEMO_L,RIDEXPRG
 work_status,predictor,categorical,Employment status last week,Working; With a job but not at work; Looking for work; Not working,OCQ_L,OCD150
 bmi_kg_m2,predictor,numeric,Body mass index measured in the mobile examination centre,kg/m^2,BMX_L,BMXBMI
@@ -59,15 +59,15 @@ vigorous_ltp_minutes_week,predictor,numeric,Weekly minutes of vigorous leisure-t
 total_ltp_met_minutes_week,predictor,numeric,"Moderate minutes plus twice the vigorous minutes, the standard MET-weighted total",minutes/week,PAQ_L,derived
 meets_activity_guidelines,predictor,binary,At least 150 MET-weighted leisure minutes per week,1=yes; 0=no,PAQ_L,derived
 sedentary_minutes_day,predictor,integer,Typical daily sitting time excluding sleep,minutes/day,PAQ_L,PAD680
-smoked_100_cigarettes,predictor,binary,Smoked at least 100 cigarettes in their life; the wording matches the BRFSS Smoker item,1=yes; 0=no,SMQ_L,SMQ020
+smoked_100_cigarettes,predictor,binary,Smoked at least 100 cigarettes in their life,1=yes; 0=no,SMQ_L,SMQ020
 smoking_status,predictor,categorical,Cigarette smoking status,never; former; current,SMQ_L,SMQ020; SMQ040
 alcohol_drinks_per_week,predictor,numeric,Usual drinking frequency multiplied by usual drinks per drinking day,drinks/week,ALQ_L,ALQ111; ALQ121; ALQ130
-heavy_alcohol_use,predictor,binary,"More than 14 drinks a week for men or more than 7 for women, the BRFSS heavy-drinking rule",1=yes; 0=no,ALQ_L,derived
+heavy_alcohol_use,predictor,binary,"More than 14 drinks a week for men or more than 7 for women, the standard CDC heavy-drinking definition",1=yes; 0=no,ALQ_L,derived
 sleep_hours_weekday,predictor,numeric,Usual sleep duration on weekdays or workdays,hours,SLQ_L,SLD012
 sleep_hours_weekend,predictor,numeric,Usual sleep duration on weekends or non-workdays,hours,SLQ_L,SLD013
 phq9_score,predictor,integer,PHQ-9 depression screener total; computed only when all nine items are answered,0-27,DPQ_L,DPQ010-DPQ090
 depression_screen_positive,predictor,binary,PHQ-9 total of 10 or more,1=yes; 0=no,DPQ_L,derived
-general_health,predictor,ordinal,Self-rated general health; identical wording to the BRFSS GenHlth item,1=excellent ... 5=poor,HUQ_L,HUQ010
+general_health,predictor,ordinal,Self-rated general health on the standard five-point scale,1=excellent ... 5=poor,HUQ_L,HUQ010
 general_health_label,predictor,categorical,Text form of general_health,Excellent; Very good; Good; Fair; Poor,HUQ_L,HUQ010
 has_health_insurance,predictor,binary,Covered by health insurance or another health care plan,1=yes; 0=no,HIQ_L,HIQ011
 routine_healthcare_place,predictor,binary,Has a usual place to go for health care,1=yes; 0=no,HUQ_L,HUQ030
@@ -82,7 +82,7 @@ liver_condition,predictor,binary,Ever told they had a liver condition; asked of 
 thyroid_problem,predictor,binary,Ever told they had a thyroid problem; asked of ages 20+,1=yes; 0=no,MCQ_L,MCQ160M
 cancer_any,predictor,binary,Ever told they had cancer or a malignancy; asked of ages 20+,1=yes; 0=no,MCQ_L,MCQ220
 weak_or_failing_kidneys,predictor,binary,Ever told they had weak or failing kidneys; asked of ages 20+,1=yes; 0=no,KIQ_U_L,KIQ022
-heart_disease_or_attack,predictor,binary,Coronary heart disease or heart attack; matches the BRFSS composite,1=yes; 0=no,MCQ_L,MCQ160C; MCQ160E
+heart_disease_or_attack,predictor,binary,"Coronary heart disease or heart attack, as a single composite",1=yes; 0=no,MCQ_L,MCQ160C; MCQ160E
 diabetes,target,binary,"Diabetes by HbA1c >= 6.5%, fasting glucose >= 126 mg/dL, or a reported physician diagnosis",1=diabetes; 0=no diabetes,derived,LBXGH; LBXGLU; DIQ010
 diabetes_diagnosed,target,binary,Reported a physician diagnosis of diabetes,1=yes; 0=no,DIQ_L,DIQ010
 diabetes_undiagnosed,target,binary,Meets the laboratory definition but reports no physician diagnosis,1=yes; 0=no,derived,LBXGH; LBXGLU; DIQ010

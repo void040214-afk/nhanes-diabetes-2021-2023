@@ -1,7 +1,7 @@
 """Write the formatted Excel review workbook that accompanies the CSV release.
 
-Sheets: Summary, Data_Dictionary, Data_Quality, BRFSS_Crosswalk, Baseline_Results,
-Sample_Rows. The CSVs remain the canonical artefacts; this is a reviewer-friendly view.
+Sheets: Summary, Data_Dictionary, Data_Quality, Baseline_Results, Sample_Rows.
+The CSVs remain the canonical artefacts; this is a reviewer-friendly view.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ TITLE_FONT = Font(size=14, bold=True, color="1F3864")
 SAMPLE_ROWS = 200
 
 
-def summary_sheet(model: pd.DataFrame, brfss: pd.DataFrame) -> pd.DataFrame:
+def summary_sheet(model: pd.DataFrame) -> pd.DataFrame:
     status = model["glycemic_status"].value_counts()
     rows = [
         ("Source", "NHANES August 2021 - August 2023 (cycle L), CDC/NCHS"),
@@ -39,7 +39,6 @@ def summary_sheet(model: pd.DataFrame, brfss: pd.DataFrame) -> pd.DataFrame:
         ("", ""),
         ("Outcome definition", "HbA1c >= 6.5% OR fasting glucose >= 126 mg/dL OR reported physician diagnosis"),
         ("Leakage control", "HbA1c, glucose, insulin, HOMA-IR and DIQ codes are confined to the audit table"),
-        ("BRFSS-harmonised view", f"{brfss.shape[0]:,} rows x {brfss.shape[1]} columns"),
         ("Median age (years)", f"{model['age_years'].median():.0f}"),
         ("Female share", f"{model['sex'].eq('female').mean():.1%}"),
         ("Median BMI (kg/m2)", f"{model['bmi_kg_m2'].median():.1f}"),
@@ -72,16 +71,12 @@ def write_sheet(writer: pd.ExcelWriter, name: str, frame: pd.DataFrame, title: s
 
 def main() -> None:
     model = pd.read_csv(DATA / "nhanes_diabetes_2021_2023.csv")
-    brfss = pd.read_csv(DATA / "nhanes_diabetes_brfss_harmonized.csv")
 
     sheets = {
-        "Summary": (summary_sheet(model, brfss), "NHANES 2021-2023 Diabetes Classification Dataset"),
+        "Summary": (summary_sheet(model), "NHANES 2021-2023 Diabetes Classification Dataset"),
         "Data_Dictionary": (pd.read_csv(DATA / "data_dictionary.csv"), "Codebook, all 88 columns"),
         "Data_Quality": (pd.read_csv(DATA / "data_quality_report.csv"), "Missingness and cardinality"),
-        "BRFSS_Crosswalk": (pd.read_csv(DATA / "brfss_nhanes_crosswalk.csv"),
-                            "Mapping to CDC Diabetes Health Indicators (UCI id 891)"),
         "Sample_Rows": (model.head(SAMPLE_ROWS), f"First {SAMPLE_ROWS} rows of the main dataset"),
-        "BRFSS_Sample_Rows": (brfss.head(SAMPLE_ROWS), f"First {SAMPLE_ROWS} rows of the harmonised view"),
     }
 
     metrics = REPORTS / "baseline_metrics.csv"

@@ -1,11 +1,10 @@
 """Build the NHANES August 2021 - August 2023 diabetes classification dataset.
 
 Official NHANES component files are downloaded from CDC/NCHS, merged on SEQN and
-recoded into analysis-ready variables. Three tables are produced:
+recoded into analysis-ready variables. Two tables are produced:
 
-  data/nhanes_diabetes_2021_2023.csv          full predictor set + survey design
-  data/nhanes_diabetes_brfss_harmonized.csv   BRFSS-compatible view (UCI id 891)
-  data/label_audit_not_for_modeling.csv       label provenance, never a predictor
+  data/nhanes_diabetes_2021_2023.csv      full predictor set + survey design
+  data/label_audit_not_for_modeling.csv   label provenance, never a predictor
 
 Every variable used to define the outcome (HbA1c, fasting and serum glucose,
 insulin, the diabetes questionnaire and diabetes medication) is confined to the
@@ -48,9 +47,9 @@ DRINK_DAYS_PER_WEEK = {
     10: 1.5 / 52,       # 1 to 2 times in the last year
 }
 
-# BRFSS _AGEG5YR bands, reproduced from exact age so the harmonised view lines up
-# with the CDC Diabetes Health Indicators dataset (UCI id 891).
-BRFSS_AGE_EDGES = [18, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, np.inf]
+# Conventional five-year age bands, kept alongside exact age for stratified
+# tabulation and for models that prefer a categorical age term.
+AGE_BAND_EDGES = [18, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, np.inf]
 
 
 def weekly_minutes(frequency: pd.Series, unit: pd.Series, duration: pd.Series) -> pd.Series:
@@ -146,7 +145,7 @@ def derive(raw: pd.DataFrame) -> pd.DataFrame:
     age = raw["RIDAGEYR"]
     is_female = raw["RIAGENDR"].eq(2)
     out["age_years"] = age
-    out["age_group_brfss"] = pd.cut(age, BRFSS_AGE_EDGES, right=False, labels=range(1, 14)).astype("Int8")
+    out["age_group"] = pd.cut(age, AGE_BAND_EDGES, right=False, labels=range(1, 14)).astype("Int8")
     out["sex"] = raw["RIAGENDR"].map({1: "male", 2: "female"})
     out["race_ethnicity"] = raw["RIDRETH3"].map(RACE_LABELS)
     out["education_level"] = clean(raw["DMDEDUC2"]).map(EDUCATION_LABELS)
@@ -237,6 +236,7 @@ def derive(raw: pd.DataFrame) -> pd.DataFrame:
     drinks_week = (drink_days * drinks_per_day).where(drink_days.ne(0), 0.0)
     drinks_week = drinks_week.where(ever_drank.ne(0), 0.0)
     out["alcohol_drinks_per_week"] = drinks_week.round(2)
+    # Standard CDC/NIAAA heavy-drinking thresholds.
     heavy = np.where(is_female, drinks_week > 7, drinks_week > 14)
     out["heavy_alcohol_use"] = pd.Series(heavy, index=raw.index).astype("Int8").where(drinks_week.notna())
 
@@ -265,7 +265,7 @@ def derive(raw: pd.DataFrame) -> pd.DataFrame:
     out["thyroid_problem"] = yes_no(raw["MCQ160M"])
     out["cancer_any"] = yes_no(raw["MCQ220"])
     out["weak_or_failing_kidneys"] = yes_no(raw["KIQ022"])
-    # The BRFSS composite needs both components answered before it can be zero.
+    # The composite needs both components answered before it can be zero.
     heart = out[["coronary_heart_disease", "heart_attack"]]
     out["heart_disease_or_attack"] = heart.max(axis=1).where(heart.notna().all(axis=1)).astype("Int8")
     return out
@@ -305,33 +305,6 @@ def build_audit(raw: pd.DataFrame, labelled: pd.DataFrame) -> pd.DataFrame:
     return audit
 
 
-def build_brfss_view(model: pd.DataFrame) -> pd.DataFrame:
-    """A view that uses CDC Diabetes Health Indicators (BRFSS) column names.
-
-    Only the indicators NHANES 2021-2023 can reproduce faithfully are included;
-    data/brfss_nhanes_crosswalk.csv records the ones it cannot.
-    """
-    activity = model["total_ltp_met_minutes_week"]
-    return pd.DataFrame({
-        "ID": model["participant_id"],
-        "Diabetes_binary": model["diabetes"],
-        "HighBP": model["hypertension_diagnosed"],
-        "HighChol": model["high_cholesterol_diagnosed"],
-        "BMI": model["bmi_kg_m2"].round().astype("Int16"),
-        "Smoker": model["smoked_100_cigarettes"],
-        "Stroke": model["stroke"],
-        "HeartDiseaseorAttack": model["heart_disease_or_attack"],
-        "PhysActivity": activity.gt(0).astype("Int8").where(activity.notna()),
-        "HvyAlcoholConsump": model["heavy_alcohol_use"],
-        "AnyHealthcare": model["has_health_insurance"],
-        "GenHlth": model["general_health"],
-        "Sex": model["sex"].map({"male": 1, "female": 0}).astype("Int8"),
-        "Age": model["age_group_brfss"],
-        "Education": model["education_code"].map({1: 2, 2: 3, 3: 4, 4: 5, 5: 6}).astype("Int8"),
-        "Income": model["income_poverty_category"],
-    })
-
-
 def tidy(model: pd.DataFrame) -> pd.DataFrame:
     """Trim the float noise that XPORT decoding leaves behind."""
     for column in ["survey_weight_interview_2yr", "survey_weight_mec_2yr", "survey_weight_fasting_2yr"]:
@@ -350,11 +323,9 @@ def main() -> None:
 
     model = tidy(add_labels(derive(raw), raw)).sort_values("participant_id").reset_index(drop=True)
     audit = build_audit(raw, model).sort_values("participant_id").reset_index(drop=True)
-    brfss = build_brfss_view(model)
 
     DATA.mkdir(parents=True, exist_ok=True)
     write_csv(model, DATA / "nhanes_diabetes_2021_2023.csv")
-    write_csv(brfss, DATA / "nhanes_diabetes_brfss_harmonized.csv")
     write_csv(audit, DATA / "label_audit_not_for_modeling.csv")
 
     quality = pd.DataFrame({

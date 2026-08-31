@@ -1,9 +1,9 @@
 """Fit reference models so anyone using the dataset has a number to beat.
 
-Two feature sets are scored with stratified 5-fold cross-validation:
-
-  full    every predictor in nhanes_diabetes_2021_2023.csv
-  brfss   the harmonised view that mirrors CDC Diabetes Health Indicators
+Feature blocks are added in nested order - demographics, questionnaire, body
+measures, blood pressure, laboratory - and each is scored with stratified
+5-fold cross-validation, so the incremental value of the clinical measurements
+can be read off directly.
 
 Results go to reports/baseline_metrics.csv and reports/baseline_metrics.md.
 These are unweighted prediction benchmarks; see docs/METHODOLOGY.md for how to
@@ -34,6 +34,60 @@ DROP = [
     "survey_weight_fasting_2yr", "survey_strata", "survey_psu",
     "diabetes", "diabetes_diagnosed", "diabetes_undiagnosed", "glycemic_status",
 ]
+
+
+# Predictors grouped by what it costs to collect them, cheapest first. The
+# blocks are added cumulatively so each step shows what the extra collection buys.
+BLOCKS = {
+    "demographics": [
+        "age_years", "age_group", "sex", "race_ethnicity", "education_level", "education_code",
+        "marital_status", "born_in_us", "family_income_poverty_ratio", "income_poverty_category",
+        "pregnant", "work_status",
+    ],
+    "questionnaire": [
+        "tried_to_lose_weight_past_year", "hypertension_diagnosed", "bp_medication",
+        "high_cholesterol_diagnosed", "cholesterol_medication", "moderate_ltp_minutes_week",
+        "vigorous_ltp_minutes_week", "total_ltp_met_minutes_week", "meets_activity_guidelines",
+        "sedentary_minutes_day", "smoked_100_cigarettes", "smoking_status",
+        "alcohol_drinks_per_week", "heavy_alcohol_use", "sleep_hours_weekday",
+        "sleep_hours_weekend", "phq9_score", "depression_screen_positive", "general_health",
+        "general_health_label", "has_health_insurance", "routine_healthcare_place",
+        "mental_health_care_past_year", "asthma", "congestive_heart_failure",
+        "coronary_heart_disease", "angina", "heart_attack", "stroke", "liver_condition",
+        "thyroid_problem", "cancer_any", "weak_or_failing_kidneys", "heart_disease_or_attack",
+    ],
+    "body measures": [
+        "bmi_kg_m2", "bmi_category", "weight_kg", "height_cm", "waist_circumference_cm",
+        "hip_circumference_cm", "arm_circumference_cm", "waist_to_height_ratio",
+        "waist_to_hip_ratio", "weight_change_1yr_kg",
+    ],
+    "blood pressure": [
+        "avg_systolic_bp_mmhg", "avg_diastolic_bp_mmhg", "avg_pulse_bpm",
+        "pulse_pressure_mmhg", "hypertension_measured",
+    ],
+    "laboratory": [
+        "hdl_cholesterol_mg_dl", "total_cholesterol_mg_dl", "ldl_cholesterol_mg_dl",
+        "triglycerides_mg_dl", "non_hdl_cholesterol_mg_dl", "triglyceride_hdl_ratio",
+        "alt_u_l", "ast_u_l", "ggt_u_l", "uric_acid_mg_dl", "creatinine_mg_dl", "albumin_g_dl",
+        "egfr_ml_min_1_73m2", "white_blood_cell_count_1000_ul", "hemoglobin_g_dl",
+        "platelet_count_1000_ul",
+    ],
+}
+
+
+def cumulative_blocks(columns: pd.Index) -> dict[str, list[str]]:
+    """Expand BLOCKS into cumulative feature sets, checking nothing was missed."""
+    assigned = [c for block in BLOCKS.values() for c in block]
+    if sorted(assigned) != sorted(columns):
+        missing = sorted(set(columns) - set(assigned))
+        extra = sorted(set(assigned) - set(columns))
+        raise SystemExit(f"block definitions are stale. unassigned: {missing}; unknown: {extra}")
+
+    sets, running = {}, []
+    for name, block in BLOCKS.items():
+        running = running + block
+        sets[f"+ {name}" if running != block else name] = list(running)
+    return sets
 
 
 def make_pipeline(features: pd.DataFrame, model: str) -> Pipeline:
@@ -114,24 +168,25 @@ def markdown_table(frame: pd.DataFrame) -> str:
 
 def main() -> None:
     model_table = pd.read_csv(DATA / "nhanes_diabetes_2021_2023.csv")
-    brfss_table = pd.read_csv(DATA / "nhanes_diabetes_brfss_harmonized.csv")
+    features = model_table.drop(columns=DROP)
+    target = model_table[TARGET]
 
-    datasets = {
-        "full": (model_table.drop(columns=DROP), model_table[TARGET]),
-        "brfss_harmonized": (brfss_table.drop(columns=["ID", "Diabetes_binary"]), brfss_table["Diabetes_binary"]),
-    }
-
-    rows = []
-    for feature_set, (features, target) in datasets.items():
+    rows, previous = [], None
+    for name, columns in cumulative_blocks(features.columns).items():
+        subset = features[columns]
         for model in ["logistic_regression", "gradient_boosting"]:
-            scores = cross_validate(features, target, model)
-            rows.append({"feature_set": feature_set, "n_features": features.shape[1], "model": model, **scores})
-            print(f"{feature_set:17s} {model:20s} "
-                  f"ROC-AUC={scores['roc_auc']:.3f}  PR-AUC={scores['pr_auc']:.3f}  "
-                  f"recall={scores['recall']:.3f}  precision={scores['precision']:.3f}")
+            scores = cross_validate(subset, target, model)
+            gain = scores["roc_auc"] - previous if model == "gradient_boosting" and previous else None
+            rows.append({"feature_set": name, "n_features": subset.shape[1], "model": model,
+                         **scores, "roc_auc_gain": gain})
+            print(f"{name:20s} {model:20s} ROC-AUC={scores['roc_auc']:.3f}  "
+                  f"PR-AUC={scores['pr_auc']:.3f}  recall={scores['recall']:.3f}"
+                  + (f"  (+{gain:.3f})" if gain else ""))
+            if model == "gradient_boosting":
+                previous = scores["roc_auc"]
 
     metrics = pd.DataFrame(rows).round(4)
-    importance = permutation_importance_top(*datasets["full"]).round(4)
+    importance = permutation_importance_top(features, target).round(4)
 
     REPORTS.mkdir(parents=True, exist_ok=True)
     write_csv(metrics, REPORTS / "baseline_metrics.csv")

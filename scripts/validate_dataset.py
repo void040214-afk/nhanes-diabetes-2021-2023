@@ -31,7 +31,7 @@ RANGES = {
     "sleep_hours_weekday": (1, 24),
     "phq9_score": (0, 27),
     "general_health": (1, 5),
-    "age_group_brfss": (1, 13),
+    "age_group": (1, 13),
 }
 
 BINARY = [
@@ -57,7 +57,6 @@ def main() -> int:
             failures.append(message)
 
     model = pd.read_csv(DATA / "nhanes_diabetes_2021_2023.csv")
-    brfss = pd.read_csv(DATA / "nhanes_diabetes_brfss_harmonized.csv")
     audit = pd.read_csv(DATA / "label_audit_not_for_modeling.csv")
     dictionary = pd.read_csv(DATA / "data_dictionary.csv")
     quality = pd.read_csv(DATA / "data_quality_report.csv")
@@ -65,8 +64,8 @@ def main() -> int:
     # --- shape and keys ------------------------------------------------------
     check(len(model) == 6001, f"expected 6001 rows, found {len(model)}")
     check(model["participant_id"].is_unique, "participant_id is not unique")
-    check(len(brfss) == len(model) == len(audit), "the three tables disagree on row count")
-    check(set(brfss["ID"]) == set(model["participant_id"]) == set(audit["participant_id"]),
+    check(len(model) == len(audit), "the two tables disagree on row count")
+    check(set(model["participant_id"]) == set(audit["participant_id"]),
           "participant identifiers differ between tables")
 
     # --- documentation stays in step ----------------------------------------
@@ -76,7 +75,7 @@ def main() -> int:
           "data_quality_report.csv does not match the dataset columns, in order")
 
     # --- target leakage ------------------------------------------------------
-    for table, name in [(model, "full dataset"), (brfss, "BRFSS view")]:
+    for table, name in [(model, "full dataset")]:
         leaked = [c for c in table.columns if any(t in c.lower() for t in LABEL_SOURCE_TERMS)]
         check(not leaked, f"{name} exposes label source columns: {leaked}")
 
@@ -114,13 +113,9 @@ def main() -> int:
     check(model["survey_weight_mec_2yr"].gt(0).all(), "an examined participant has a zero MEC weight")
     check(model["survey_psu"].isin([1, 2]).all(), "survey_psu is outside 1/2")
 
-    # --- BRFSS view ----------------------------------------------------------
-    check(brfss["Sex"].isin([0, 1]).all(), "BRFSS Sex is not 0/1")
-    check(brfss["Age"].between(1, 13).all(), "BRFSS Age is outside 1-13")
-    check(brfss["Education"].dropna().between(1, 6).all(), "BRFSS Education is outside 1-6")
-    check(brfss["Income"].dropna().between(1, 8).all(), "BRFSS Income is outside 1-8")
-    check(brfss["GenHlth"].dropna().between(1, 5).all(), "BRFSS GenHlth is outside 1-5")
-    check(brfss["Diabetes_binary"].equals(model["diabetes"]), "the BRFSS view target differs from the dataset target")
+    check(model["education_code"].dropna().between(1, 5).all(), "education_code is outside 1-5")
+    check(model["income_poverty_category"].dropna().between(1, 4).all(),
+          "income_poverty_category is outside 1-4")
 
     if failures:
         print(f"FAILED  {len(failures)} check(s):")
@@ -130,7 +125,7 @@ def main() -> int:
 
     print(f"PASSED  {len(model):,} rows x {model.shape[1]} columns; "
           f"{int(model['diabetes'].sum()):,} positives ({model['diabetes'].mean():.1%}); "
-          f"BRFSS view {brfss.shape[1]} columns; no label leakage")
+          f"no label leakage")
     return 0
 
 

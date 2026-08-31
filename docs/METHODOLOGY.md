@@ -98,8 +98,8 @@ minutes and weekly totals above 10,080 minutes are treated as impossible and dro
 
 **Alcohol.** `ALQ121` (usual frequency in the past 12 months) is converted to drinking days
 per week, multiplied by `ALQ130` (drinks per drinking day), and set to zero for anyone who
-reports never drinking (`ALQ111 = 2`). `heavy_alcohol_use` applies the BRFSS rule: more than
-14 drinks a week for men, more than 7 for women.
+reports never drinking (`ALQ111 = 2`). `heavy_alcohol_use` applies the standard CDC
+threshold: more than 14 drinks a week for men, more than 7 for women.
 
 **Smoking.** `never` when fewer than 100 lifetime cigarettes; among the rest, `current` when
 smoking every day or some days, `former` when not at all.

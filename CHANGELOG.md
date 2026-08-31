@@ -18,18 +18,13 @@ up row for row.
 - **Three more targets.** `glycemic_status` (normal / prediabetes / diabetes),
   `diabetes_diagnosed`, and `diabetes_undiagnosed`, which isolates the 233 participants who
   meet the laboratory criteria but have never been told they have diabetes.
-- **`data/nhanes_diabetes_brfss_harmonized.csv`** — the same participants under the column
-  names of the CDC Diabetes Health Indicators dataset (UCI id 891), so a model can be moved
-  between the two sources.
-- **`data/brfss_nhanes_crosswalk.csv`** — all 22 BRFSS indicators, how each maps, and why
-  the seven unmapped ones cannot be reproduced from this cycle.
 - **`scripts/validate_dataset.py`** — 70+ assertions on shape, keys, value ranges, binary
   codings, documentation drift and label leakage. Wired to GitHub Actions.
-- **`scripts/baseline_model.py`** — reference logistic-regression and gradient-boosting
-  scores plus permutation importances, written to `reports/`.
-- **`scripts/make_metadata.py`** — regenerates the data dictionary and crosswalk, and fails
+- **`scripts/baseline_model.py`** — nested feature blocks scored with logistic regression
+  and gradient boosting, plus permutation importances, written to `reports/`.
+- **`scripts/make_metadata.py`** — regenerates the data dictionary and fails
   if a dataset column is undocumented or a documented column has disappeared.
-- `docs/METHODOLOGY.md`, `docs/COMPARISON.md`, `LICENSE`, `CITATION.cff`,
+- `docs/METHODOLOGY.md`, `LICENSE`, `CITATION.cff`,
   `dataset-metadata.json` for Kaggle, and a CI workflow.
 
 ### Fixed

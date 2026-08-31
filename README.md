@@ -4,11 +4,11 @@
 [![Data license: Public Domain](https://img.shields.io/badge/data-U.S.%20Public%20Domain-blue.svg)](LICENSE)
 [![Code license: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 
-An analysis-ready diabetes dataset built from the official CDC/NCHS **National Health and
-Nutrition Examination Survey**, August 2021 – August 2023 release. Unlike the widely used
-BRFSS-based diabetes datasets, every clinical value here is **measured in a mobile
-examination centre or a certified laboratory**, and the outcome is defined from HbA1c and
-fasting glucose rather than from self-report alone.
+An analysis-ready diabetes dataset built from 24 component files of the official CDC/NCHS
+**National Health and Nutrition Examination Survey**, August 2021 – August 2023 release.
+Every clinical value is **measured in a mobile examination centre or a certified
+laboratory**, and the outcome is defined from HbA1c and fasting glucose rather than from
+self-report alone, so it also captures diabetes that has never been diagnosed.
 
 The build is fully reproducible: `scripts/build_dataset.py` downloads the 24 official XPT
 component files from CDC and regenerates every CSV in `data/` from scratch.
@@ -33,15 +33,12 @@ component files from CDC and regenerates every CSV in `data/` from scratch.
 | File | What it is |
 |---|---|
 | [`data/nhanes_diabetes_2021_2023.csv`](data/nhanes_diabetes_2021_2023.csv) | **Main dataset.** All predictors, targets and survey-design variables. |
-| [`data/nhanes_diabetes_brfss_harmonized.csv`](data/nhanes_diabetes_brfss_harmonized.csv) | The same participants using the column names of the CDC Diabetes Health Indicators dataset, for cross-source comparison. |
 | [`data/label_audit_not_for_modeling.csv`](data/label_audit_not_for_modeling.csv) | HbA1c, fasting glucose, insulin, HOMA-IR and the diabetes questionnaire codes. Provenance for the label — **never use as features**. |
 | [`data/data_dictionary.csv`](data/data_dictionary.csv) | Definition, unit, role, source file and original NHANES variable for all 88 columns. |
 | [`data/data_quality_report.csv`](data/data_quality_report.csv) | Dtype, missing count, missing percent and cardinality per column. |
-| [`data/brfss_nhanes_crosswalk.csv`](data/brfss_nhanes_crosswalk.csv) | All 22 BRFSS indicators, how each maps onto NHANES, and why the seven unmapped ones cannot be reproduced. |
 | [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Cohort definition, outcome definition, recoding rules, survey-weighted analysis. |
-| [`docs/COMPARISON.md`](docs/COMPARISON.md) | How this dataset differs from the Kaggle / UCI BRFSS diabetes datasets. |
 | [`reports/baseline_metrics.md`](reports/baseline_metrics.md) | Reference model scores and permutation importances. |
-| [`NHANES_Diabetes_Dataset_Review.xlsx`](NHANES_Diabetes_Dataset_Review.xlsx) | The same material as a formatted workbook: summary, codebook, quality report, crosswalk, baselines and sample rows. |
+| [`NHANES_Diabetes_Dataset_Review.xlsx`](NHANES_Diabetes_Dataset_Review.xlsx) | The same material as a formatted workbook: summary, codebook, quality report, baselines and sample rows. |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed from the 17-column v1 release, and why. |
 
 ## Quick start
@@ -90,7 +87,7 @@ that the published label can be reproduced exactly from the audit file.
 
 77 predictors across seven groups:
 
-- **Demographics** — age (exact and in BRFSS bands), sex, race and Hispanic origin, education, marital status, nativity, income-to-poverty ratio, work status, pregnancy
+- **Demographics** — age (exact and in five-year bands), sex, race and Hispanic origin, education, marital status, nativity, income-to-poverty ratio, work status, pregnancy
 - **Body measures** — measured BMI, weight, height, waist, hip and arm circumference, waist-to-height and waist-to-hip ratio, one-year weight change
 - **Blood pressure** — averaged oscillometric systolic, diastolic and pulse, pulse pressure, measured and self-reported hypertension, antihypertensive use
 - **Laboratory** — HDL, total, LDL and non-HDL cholesterol, triglycerides, triglyceride/HDL ratio, ALT, AST, GGT, uric acid, creatinine, albumin, CKD-EPI 2021 eGFR, white cell count, haemoglobin, platelets
@@ -98,54 +95,30 @@ that the published label can be reproduced exactly from the audit file.
 - **Mental health** — full PHQ-9 score and a positive-screen flag
 - **Comorbidity and access** — coronary heart disease, heart attack, stroke, heart failure, angina, liver condition, thyroid problem, cancer, kidney disease, asthma, self-rated general health, insurance, usual source of care
 
-## Comparison with the BRFSS diabetes datasets
-
-This dataset is deliberately complementary to
-[CDC Diabetes Health Indicators](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators)
-(UCI id 891, mirrored on
-[Kaggle](https://www.kaggle.com/datasets/siamaktahmasbi/diabetes-health-indicators)), which
-is built from BRFSS 2015 telephone interviews.
-
-| | This dataset | CDC Diabetes Health Indicators |
-|---|---|---|
-| Source | NHANES 2021–2023 | BRFSS 2015 |
-| Rows | 6,001 | 253,680 |
-| Predictors | 77 | 21 |
-| Collection | In-person exam + certified laboratory | Telephone self-report |
-| BMI | Measured | Self-reported height and weight |
-| Blood pressure, lipids | Measured | Self-reported diagnosis only |
-| Target | HbA1c / fasting glucose / self-report | Self-report only |
-| Undiagnosed cases | Captured (233) | Not detectable |
-| Survey weights | Included | Not included |
-| Best use | Clinically grounded modelling, prevalence estimation, external validation | Large-sample training, questionnaire-only screening models |
-
-`data/nhanes_diabetes_brfss_harmonized.csv` renames 14 NHANES variables to the BRFSS column
-names so a model trained on one source can be scored on the other. Seven BRFSS indicators
-(`CholCheck`, `Fruits`, `Veggies`, `NoDocbcCost`, `MentHlth`, `PhysHlth`, `DiffWalk`) have no
-counterpart in the 2021–2023 cycle; `data/brfss_nhanes_crosswalk.csv` records the reason for
-each. Full discussion in [`docs/COMPARISON.md`](docs/COMPARISON.md).
-
 ## Baseline results
 
-Stratified 5-fold cross-validation, out-of-fold predictions pooled.
+Feature blocks added cumulatively, cheapest to collect first. Stratified 5-fold
+cross-validation, gradient boosting, out-of-fold predictions pooled.
 
-| Feature set | Predictors | Model | ROC-AUC | PR-AUC | Recall | Precision |
-|---|---|---|---|---|---|---|
-| Full | 77 | Gradient boosting | **0.877** | 0.614 | 0.697 | 0.518 |
-| Full | 77 | Logistic regression | 0.877 | 0.607 | 0.799 | 0.440 |
-| BRFSS-harmonised | 14 | Logistic regression | 0.824 | 0.479 | 0.765 | 0.374 |
-| BRFSS-harmonised | 14 | Gradient boosting | 0.800 | 0.442 | 0.710 | 0.359 |
+| Feature set | Predictors | ROC-AUC | PR-AUC | Gain |
+|---|---|---|---|---|
+| Demographics | 12 | 0.713 | 0.318 | — |
+| + questionnaire | 46 | 0.815 | 0.471 | +0.102 |
+| + body measures | 56 | 0.836 | 0.511 | +0.021 |
+| + blood pressure | 61 | 0.857 | 0.554 | +0.021 |
+| + laboratory | 77 | **0.877** | 0.614 | +0.021 |
 
-The measured clinical variables are worth roughly **0.05 ROC-AUC** over the
-questionnaire-only feature set. Reproduce with `python scripts/baseline_model.py`.
+Most of the signal is already in the questionnaire. Each layer of physical measurement adds
+about 0.02 ROC-AUC on top, which is the number to weigh against the cost of collecting it.
+Reproduce with `python scripts/baseline_model.py`.
 
 ## Rebuilding from source
 
 ```bash
 pip install -r requirements.txt
 python scripts/build_dataset.py     # downloads 24 XPT files, writes data/*.csv
-python scripts/make_metadata.py     # regenerates the dictionary and crosswalk
-python scripts/validate_dataset.py  # 60+ schema, range, coding and leakage checks
+python scripts/make_metadata.py     # regenerates the data dictionary
+python scripts/validate_dataset.py  # schema, range, coding and leakage checks
 python scripts/baseline_model.py    # optional, rewrites reports/ (needs scikit-learn)
 python scripts/make_review_workbook.py  # optional, rebuilds the xlsx (needs openpyxl)
 ```
@@ -168,8 +141,8 @@ The validation script runs on every push through
 
 - **Cross-sectional.** This is diabetes *status classification*, not prediction of future
   incidence. Nothing here supports a causal or prognostic claim.
-- **Single cycle.** 6,001 rows is small next to BRFSS. Prefer regularised or tree-based
-  models and report confidence intervals.
+- **Single cycle.** 6,001 rows is modest. Prefer regularised or tree-based models and
+  report confidence intervals.
 - Age is top-coded at 80 and the income-to-poverty ratio at 5.0 by NHANES.
 - Fasting-subsample variables (`ldl_cholesterol_mg_dl`, `triglycerides_mg_dl`,
   `triglyceride_hdl_ratio`) are missing for about 47% of rows by design, not by error.

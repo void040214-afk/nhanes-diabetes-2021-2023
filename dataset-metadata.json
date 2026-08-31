@@ -19,10 +19,6 @@
       "description": "Main dataset: 6,001 adults, 77 predictors, 4 targets, 5 survey-design variables."
     },
     {
-      "path": "data/nhanes_diabetes_brfss_harmonized.csv",
-      "description": "The same participants using CDC Diabetes Health Indicators (BRFSS) column names."
-    },
-    {
       "path": "data/label_audit_not_for_modeling.csv",
       "description": "HbA1c, fasting glucose, insulin and diabetes questionnaire codes. Label provenance only."
     },
@@ -33,10 +29,6 @@
     {
       "path": "data/data_quality_report.csv",
       "description": "Dtype, missing count, missing percent and cardinality per column."
-    },
-    {
-      "path": "data/brfss_nhanes_crosswalk.csv",
-      "description": "How each of the 22 BRFSS indicators maps onto NHANES 2021-2023."
     }
   ]
 }

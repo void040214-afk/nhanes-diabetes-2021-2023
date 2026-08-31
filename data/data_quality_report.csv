@@ -7,7 +7,7 @@ survey_weight_fasting_2yr,float64,3382,2619,43.64,3020
 survey_strata,Int16,6001,0,0.0,15
 survey_psu,Int8,6001,0,0.0,2
 age_years,Int16,6001,0,0.0,63
-age_group_brfss,Int8,6001,0,0.0,13
+age_group,Int8,6001,0,0.0,13
 sex,str,6001,0,0.0,2
 race_ethnicity,str,6001,0,0.0,6
 education_level,str,5765,236,3.93,5
